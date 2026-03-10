@@ -46,24 +46,47 @@
   --font-sans: var(--font-inter);
 }
 
+/* ──────────────────────────────────────────────
+   BASE
+────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Prevent horizontal overflow on any viewport */
+  overflow-x: hidden;
+  /* Smooth scroll for any anchor navigation */
+  scroll-behavior: smooth;
+  /* Better font rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevent text size adjustment on mobile rotation */
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background: #03030a;
   color: var(--color-foreground);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  /* Safe area for notched devices (iPhone 14, etc.) */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .font-mono {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono), 'Courier New', monospace;
 }
 
-/* =============================================
+/* ──────────────────────────────────────────────
    GLASSMORPHISM 2.0 — SPATIAL UI SYSTEM
-   Requires a colored background BEHIND cards
-   for the backdrop-filter blur to be visible.
-   ============================================= */
+   The key: colored orbs are the "scene."
+   Cards blur those orbs via backdrop-filter.
+────────────────────────────────────────────── */
 
-/* The colored "scene" orbs that live behind everything */
 .glass-orb {
   position: fixed;
   border-radius: 50%;
@@ -73,31 +96,46 @@ body {
 }
 
 .glass-orb-1 {
-  width: 700px;
-  height: 700px;
-  top: -200px;
-  left: -200px;
+  width: min(700px, 90vw);
+  height: min(700px, 90vw);
+  top: -15vh;
+  left: -10vw;
   background: radial-gradient(circle, rgba(59, 130, 246, 0.35) 0%, transparent 70%);
   animation: orb-float-1 18s ease-in-out infinite alternate;
 }
 
 .glass-orb-2 {
-  width: 600px;
-  height: 600px;
-  bottom: -150px;
-  right: -150px;
+  width: min(600px, 80vw);
+  height: min(600px, 80vw);
+  bottom: -10vh;
+  right: -10vw;
   background: radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, transparent 70%);
   animation: orb-float-2 22s ease-in-out infinite alternate;
 }
 
 .glass-orb-3 {
-  width: 400px;
-  height: 400px;
+  width: min(400px, 60vw);
+  height: min(400px, 60vw);
   top: 40%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(0, 200, 255, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(0, 200, 255, 0.12) 0%, transparent 70%);
   animation: orb-float-3 15s ease-in-out infinite alternate;
+}
+
+/* Reduce orb intensity on mobile to save battery */
+@media (max-width: 640px) {
+  .glass-orb {
+    filter: blur(60px);
+  }
+
+  .glass-orb-1 {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+  }
+
+  .glass-orb-2 {
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, transparent 70%);
+  }
 }
 
 @keyframes orb-float-1 {
@@ -106,7 +144,7 @@ body {
   }
 
   100% {
-    transform: translate(80px, 60px) scale(1.1);
+    transform: translate(60px, 50px) scale(1.08);
   }
 }
 
@@ -116,7 +154,7 @@ body {
   }
 
   100% {
-    transform: translate(-60px, -80px) scale(1.15);
+    transform: translate(-50px, -70px) scale(1.12);
   }
 }
 
@@ -126,23 +164,36 @@ body {
   }
 
   100% {
-    transform: translate(-45%, -55%) scale(1.1);
+    transform: translate(-46%, -54%) scale(1.08);
   }
 }
 
-/* The actual glassmorphism card surface */
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .glass-orb {
+    animation: none !important;
+  }
+
+  .spatial-shadow {
+    transition: none !important;
+  }
+
+  .spatial-shadow:hover {
+    transform: none !important;
+  }
+}
+
+/* Card glass surface */
 .glass-dark {
   background: rgba(8, 8, 16, 0.55);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
-  /* Top & left bright edges = light refraction on glass */
   border: 1px solid rgba(255, 255, 255, 0.04);
   border-top: 1px solid rgba(255, 255, 255, 0.18);
-  border-left: 1px solid rgba(255, 255, 255, 0.10);
-  /* Bottom tinted shadow = colored light spilling under */
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(59, 130, 246, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(59, 130, 246, 0.04);
 }
 
 .glass {
@@ -153,51 +204,84 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Spatial UI — Cards float with depth */
+/* Spatial depth shadows */
 .spatial-shadow {
   box-shadow:
-    /* Large ambient shadow = distance from surface */
     0 24px 64px -16px rgba(0, 0, 0, 0.85),
-    /* Colored key light glow */
     0 0 0 1px rgba(255, 255, 255, 0.04),
-    /* Rim light from the blue orb behind */
     0 0 40px -8px rgba(59, 130, 246, 0.08);
-  transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1),
+  transition:
+    transform 0.5s cubic-bezier(0.23, 1, 0.32, 1),
     box-shadow 0.5s cubic-bezier(0.23, 1, 0.32, 1);
   will-change: transform;
 }
 
-.spatial-shadow:hover {
-  transform: translateY(-10px) scale(1.015);
-  box-shadow:
-    0 40px 80px -20px rgba(0, 0, 0, 0.95),
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 0 60px -8px rgba(59, 130, 246, 0.2);
+/* Only apply 3D lift on devices that have hover (not touch) */
+@media (hover: hover) and (pointer: fine) {
+  .spatial-shadow:hover {
+    transform: translateY(-8px) scale(1.015);
+    box-shadow:
+      0 40px 80px -20px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 0 60px -8px rgba(59, 130, 246, 0.2);
+  }
 }
 
-/* Keep aurora-bg for backward compat (not primary now) */
-.aurora-bg {
-  display: none;
+/* Touch devices: subtle active feedback instead */
+@media (hover: none) {
+  .spatial-shadow:active {
+    transform: scale(0.98);
+    transition: transform 0.15s;
+  }
 }
 
-/* Dot grid overlay */
+/* ──────────────────────────────────────────────
+   DOT GRID OVERLAY
+────────────────────────────────────────────── */
 .dot-grid {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
   pointer-events: none;
 }
 
-/* Scan line animation on cards */
-@keyframes scan {
-  0% {
-    top: -10%;
-  }
-
-  100% {
-    top: 110%;
-  }
+/* ──────────────────────────────────────────────
+   HORIZONTAL SCROLL (KPI cards, mobile)
+   Uses native momentum scrolling + snap
+────────────────────────────────────────────── */
+.scroll-snap-x {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
+.scroll-snap-x::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-snap-item {
+  scroll-snap-align: start;
+}
+
+/* ──────────────────────────────────────────────
+   TOUCH TARGETS (WCAG 2.5.5 — min 44×44px)
+────────────────────────────────────────────── */
+button,
+a,
+[role="button"] {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+}
+
+/* Reset for purely decorative/layout elements */
+.no-touch-target {
+  min-height: unset;
+  min-width: unset;
+}
+
+/* ──────────────────────────────────────────────
+   ANIMATIONS
+────────────────────────────────────────────── */
 @keyframes pulse-soft {
 
   0%,
@@ -208,10 +292,29 @@ body {
 
   50% {
     opacity: 0.6;
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
 }
 
 .pulse-soft {
   animation: pulse-soft 3s infinite ease-in-out;
+}
+
+@keyframes scan {
+  0% {
+    top: -10%;
+  }
+
+  100% {
+    top: 110%;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   SAFE AREA SUPPORT (iPhone notch / Dynamic Island)
+────────────────────────────────────────────── */
+.header-safe {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
 }
